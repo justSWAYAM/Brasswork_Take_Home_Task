@@ -4,14 +4,23 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Brasswork Review{% endblock %}</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=5">
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
   <header class="topbar">
-    <a class="brand" href="{{ url_for('index') }}"><span class="brand-mark">B</span> Brasswork <span>Review desk</span></a>
-    <nav><a href="{{ url_for('index') }}">Applications</a><a href="{{ url_for('history') }}">History</a></nav>
+    <a class="brand" href="{{ url_for('index') }}" aria-label="Brasswork review desk">
+      <span class="brand-mark" aria-hidden="true">B</span>
+      <span class="brand-name">Brasswork</span>
+      <span class="brand-context">Review desk</span>
+    </a>
+    <nav aria-label="Primary navigation">
+      <a href="{{ url_for('index') }}" {% if request.endpoint == 'index' %}aria-current="page"{% endif %}>Applications</a>
+      <a href="{{ url_for('history') }}" {% if request.endpoint == 'history' %}aria-current="page"{% endif %}>History</a>
+    </nav>
   </header>
-  <main>{% block content %}{% endblock %}</main>
+  <main id="main-content">{% block content %}{% endblock %}</main>
   <footer><span>Local review desk</span><span>AI drafts. A person decides.</span></footer>
+  <script src="{{ url_for('static', filename='app.js') }}?v=1" defer></script>
 </body>
 </html>

@@ -1,35 +1,171 @@
 {% extends "base.html" %}
 {% block title %}{{ application.application_id }} | Brasswork{% endblock %}
 {% block content %}
-<div class="detail-toolbar"><a href="{{ url_for('index') }}">← Applications</a><div class="record-nav">{% if previous %}<a rel="prev" href="{{ url_for('detail', application_id=previous) }}" aria-label="Previous application">← Previous</a>{% endif %}{% if next %}<a rel="next" href="{{ url_for('detail', application_id=next) }}" aria-label="Next application">Next →</a>{% endif %}</div></div>
-<section class="detail-heading"><div><p class="eyebrow">APPLICATION REVIEW</p><h1>{{ applicant.name or 'Unnamed applicant' }}</h1><p class="record-id">{{ application.application_id }} <span>Submitted {{ application.submitted_at or 'date unclear' }}</span></p></div><div class="status-pair">{% if draft.needs_review %}<span class="badge review">Needs review</span>{% else %}<span class="badge clear">No text flag</span>{% endif %}{% if current %}<span class="decision-badge">{{ current.decision|replace('_', ' ')|title }}</span>{% else %}<span class="decision-badge undecided">Undecided</span>{% endif %}</div></section>
-{% set fail_total = namespace(value=0) %}{% for rows in grouped_rules.values() %}{% for row in rows %}{% if row.result == 'fail' %}{% set fail_total.value = fail_total.value + 1 %}{% endif %}{% endfor %}{% endfor %}
-{% if fail_total.value %}<p class="notice">{{ fail_total.value }} rule checks failed. You decide what to do next.</p>{% endif %}
+<div class="detail-toolbar">
+  <a href="{{ url_for('index') }}">← Applications</a>
+  <div class="record-nav">
+    <a class="decision-jump" href="#decision-form">Record a decision</a>
+    {% if previous %}<a rel="prev" href="{{ url_for('detail', application_id=previous) }}" aria-label="Previous application">← Previous</a>{% endif %}
+    {% if next %}<a rel="next" href="{{ url_for('detail', application_id=next) }}" aria-label="Next application">Next →</a>{% endif %}
+  </div>
+</div>
+<section class="detail-heading">
+  <div>
+    <p class="eyebrow">Application review</p>
+    <h1>{{ applicant.name or 'Unnamed applicant' }}</h1>
+    <p class="record-id"><strong>{{ application.application_id }}</strong><span>Submitted <span class="timestamp">{{ application.submitted_at|datetime_display }}</span></span></p>
+  </div>
+  <div class="status-pair">
+    {% if draft.needs_review %}<span class="badge review">Needs review</span>{% else %}<span class="badge clear">No text flag</span>{% endif %}
+    {% if current %}<span class="decision-badge">{{ current.decision|replace('_', ' ')|title }}</span>{% else %}<span class="decision-badge undecided">Undecided</span>{% endif %}
+  </div>
+</section>
+{% set fail_total = namespace(value=0) %}
+{% for rows in grouped_rules.values() %}{% for row in rows %}{% if row.result == 'fail' %}{% set fail_total.value = fail_total.value + 1 %}{% endif %}{% endfor %}{% endfor %}
+{% if fail_total.value %}<p class="notice">{{ fail_total.value }} rule checks need attention. Review the details before deciding.</p>{% endif %}
 {% if error %}<p class="form-error" role="alert">{{ error }}</p>{% endif %}
+
 <div class="review-grid">
-  <section class="panel application-panel"><header class="panel-heading"><span class="panel-number">01</span><div><h2>Application</h2><p>Original information submitted</p></div></header>
-    <dl class="field-grid"><div><dt>Email</dt><dd>{{ cleaned_email or 'Not provided' }}</dd></div><div><dt>Phone</dt><dd>{{ applicant.phone or 'Not provided' }}</dd></div><div><dt>Date of birth</dt><dd>{{ applicant.date_of_birth or 'Not provided' }} <small>(age {{ age }})</small></dd></div><div><dt>Stated age</dt><dd>{{ applicant.stated_age if applicant.stated_age is defined else 'Not provided' }}</dd></div><div><dt>Channel</dt><dd>{{ application.channel or 'Not provided' }}</dd></div><div><dt>Areas requested</dt><dd>{{ area_names|join(', ') if area_names else 'None' }}</dd></div><div class="wide"><dt>Availability</dt><dd>{{ availability.timezone }}{% for window in availability.windows %}<span class="window-line">{{ window.day }} {{ window.start }}–{{ window.end }}</span>{% endfor %}{% if availability.notes %}<span class="window-line">Notes: {{ availability.notes|highlight(quotes.availability_notes) }}</span>{% endif %}</dd></div></dl>
-    <div class="original-text"><h3>Experience</h3><div class="text-block">{{ application.experience|default('Not provided', true)|highlight(quotes.experience) }}</div><h3>Project idea</h3><div class="text-block">{{ application.project_idea|default('Not provided', true)|highlight(quotes.project_idea) }}</div></div>
-    <div class="field-grid lower-fields"><div><h3>Guardian</h3>{% if application.guardian is mapping %}<p>{{ application.guardian.name or 'Name not provided' }}</p>{% if application.guardian.email %}<p>Email: {{ application.guardian.email }}</p>{% endif %}{% if application.guardian.phone %}<p>Phone: {{ application.guardian.phone }}</p>{% endif %}{% else %}<p>{{ application.guardian or 'Not provided' }}</p>{% endif %}</div><div><h3>Emergency contact</h3>{% if application.emergency_contact is mapping %}<p>{{ application.emergency_contact.name or 'Name not provided' }}</p>{% if application.emergency_contact.phone %}<p>Phone: {{ application.emergency_contact.phone }}</p>{% endif %}{% if application.emergency_contact.relationship %}<p>relationship: {{ application.emergency_contact.relationship }}</p>{% endif %}{% else %}<p>{{ application.emergency_contact or 'Not provided' }}</p>{% endif %}</div><div class="wide"><h3>Inductions on record</h3>{% for induction in application.inductions or [] %}<p>{{ induction.induction }} · {{ induction.completed_on }}</p>{% else %}<p>None listed</p>{% endfor %}</div></div>
+  <div class="review-column review-column-left">
+  <section class="panel application-panel" aria-labelledby="application-title">
+    <header class="panel-heading">
+      <span class="panel-number">01</span>
+      <div><h2 id="application-title">Application</h2><p>Original information submitted</p></div>
+    </header>
+    <dl class="field-grid">
+      <div><dt>Email</dt><dd>{{ cleaned_email or 'Not provided' }}</dd></div>
+      <div><dt>Phone</dt><dd>{{ applicant.phone or 'Not provided' }}</dd></div>
+      <div><dt>Date of birth</dt><dd>{{ applicant.date_of_birth|datetime_display }} <small>(age {{ age }})</small></dd></div>
+      <div><dt>Stated age</dt><dd>{{ applicant.stated_age if applicant.stated_age is defined else 'Not provided' }}</dd></div>
+      <div><dt>Channel</dt><dd>{{ application.channel or 'Not provided' }}</dd></div>
+      <div><dt>Areas requested</dt><dd>{{ area_names|join(', ') if area_names else 'None' }}</dd></div>
+      <div class="wide"><dt>Availability</dt><dd>{{ availability.timezone }}{% for window in availability.windows %}<span class="window-line">{{ window.day }} {{ window.start }}–{{ window.end }}</span>{% endfor %}{% if availability.notes %}<span class="window-line">Notes: {{ availability.notes|highlight(quotes.availability_notes) }}</span>{% endif %}</dd></div>
+    </dl>
+    <div class="original-text">
+      <h3>Experience</h3>
+      <div class="text-block">{{ application.experience|default('Not provided', true)|highlight(quotes.experience) }}</div>
+      <h3>Project idea</h3>
+      <div class="text-block">{{ application.project_idea|default('Not provided', true)|highlight(quotes.project_idea) }}</div>
+    </div>
+    <div class="field-grid lower-fields">
+      <div>
+        <h3>Guardian</h3>
+        {% if application.guardian is mapping %}
+          <p>{{ application.guardian.name or 'Name not provided' }}</p>
+          {% if application.guardian.email %}<p>Email: {{ application.guardian.email }}</p>{% endif %}
+          {% if application.guardian.phone %}<p>Phone: {{ application.guardian.phone }}</p>{% endif %}
+        {% else %}<p>{{ application.guardian or 'Not provided' }}</p>{% endif %}
+      </div>
+      <div>
+        <h3>Emergency contact</h3>
+        {% if application.emergency_contact is mapping %}
+          <p>{{ application.emergency_contact.name or 'Name not provided' }}</p>
+          {% if application.emergency_contact.phone %}<p>Phone: {{ application.emergency_contact.phone }}</p>{% endif %}
+          {% if application.emergency_contact.relationship %}<p>relationship: {{ application.emergency_contact.relationship }}</p>{% endif %}
+        {% else %}<p>{{ application.emergency_contact or 'Not provided' }}</p>{% endif %}
+      </div>
+      <div class="wide"><h3>Inductions on record</h3>{% for induction in application.inductions or [] %}<p>{{ induction.induction }} · {{ induction.completed_on|datetime_display }}</p>{% else %}<p>None listed</p>{% endfor %}</div>
+    </div>
   </section>
-  <section class="panel rules-panel"><header class="panel-heading"><span class="panel-number">02</span><div><h2>Rule results</h2><p>Computed from the configured rules</p></div></header>
-    {% for area_id, rows in grouped_rules.items() %}<div class="rule-area"><h3>{{ rows[0].area_name }} <small>{{ area_id }}</small></h3><table class="rule-table"><thead><tr><th>Check</th><th>Result</th><th>Detail</th></tr></thead><tbody>{% for row in rows %}<tr><td>{{ row.check|replace('_', ' ')|title }}</td><td><span class="result {{ row.result }} {% if row.check == 'induction' and row.result == 'fail' %}neutral{% endif %}">{{ row.display_result }}</span></td><td>{{ row.detail }}</td></tr>{% endfor %}</tbody></table></div>{% endfor %}
-  </section>
-  <section class="panel draft-panel"><div class="draft-banner"><strong>AI DRAFT: written by {{ draft.model or 'offline rules' }}, not a decision.</strong><span>Check it against the original.</span></div><header class="panel-heading"><span class="panel-number">03</span><div><h2>AI draft</h2><p>Text summary for a human reviewer</p></div></header>
-    <div class="draft-content"><h3>Tags</h3><div>{% for tag in draft.tags or [] %}<span class="tag">{{ tag }}</span>{% else %}<span class="muted">No tags found</span>{% endfor %}</div><h3>Summary</h3><p class="draft-summary">{{ draft.summary or 'No summary provided.' }}</p><h3>Suggested areas</h3>{% for item in draft.suggested_areas or [] %}<p>{{ item.area_id }}: {{ item.reason }}</p>{% else %}<p class="muted">None</p>{% endfor %}<h3>Questions for staff</h3><ul>{% for question in draft.questions_for_staff or [] %}<li>{{ question }}</li>{% else %}<li class="muted">None</li>{% endfor %}</ul><h3>Why flagged</h3><div class="reason-chips">{% for reason in draft.review_reasons or [] %}<span class="reason-chip {% if reason.startswith('model:') %}model-reason{% else %}code-reason{% endif %}">{{ reason }}</span>{% else %}<span class="muted">No review reasons</span>{% endfor %}</div><h3>Evidence</h3>{% for item in draft.evidence or [] %}<blockquote>{{ item.quote }} <small>({{ item.field }})</small></blockquote>{% else %}<p class="muted">No quoted evidence</p>{% endfor %}</div>
-  </section>
-  <section class="panel decision-panel"><header class="panel-heading"><span class="panel-number">04</span><div><h2>Your decision</h2><p>Recorded separately from the AI draft</p></div></header>
-    {% if current %}<div class="current-decision"><strong>{{ current.decision|replace('_', ' ')|title }}</strong><span>by {{ current.decided_by }} · {{ current.updated_at }}</span>{% if current.reason %}<p>{{ current.reason }}</p>{% endif %}</div>{% endif %}
-    <form method="post" action="{{ url_for('decision', application_id=application.application_id) }}" class="decision-form" id="decision-form"><label>Reviewer name<input name="decided_by" value="{{ reviewer_name }}" required maxlength="120"></label><label>Reason or note<textarea name="reason" id="decision-reason" maxlength="1000" rows="3" placeholder="Required when declining"></textarea></label><div class="decision-actions"><button name="decision" value="book_induction" class="button primary">Book an induction</button><button name="decision" value="ask_more_info" class="button secondary">Ask for more information</button><button name="decision" value="decline" class="button danger">Decline</button></div></form>
-    <h3>Change history</h3>{% for row in history %}<div class="history-row"><strong>{{ row.action|title }} · {{ row.decision|replace('_', ' ')|title }}</strong><span>{{ row.decided_by }} · {{ row.changed_at }}</span>{% if row.reason %}<p>{{ row.reason }}</p>{% endif %}</div>{% else %}<p class="muted">No decisions recorded.</p>{% endfor %}
-  </section>
+
+  <section class="panel draft-panel" aria-labelledby="draft-title">
+      <div class="draft-banner"><strong>AI DRAFT · Not a decision</strong><span>Check every claim against the original application.</span></div>
+      <header class="panel-heading">
+        <span class="panel-number">04</span>
+        <div><h2 id="draft-title">AI draft</h2><p>Written by {{ draft.model or 'offline rules' }}</p></div>
+      </header>
+      <div class="draft-content">
+        <h3>Tags</h3>
+        <div>{% for tag in draft.tags or [] %}<span class="tag">{{ tag }}</span>{% else %}<span class="muted">No tags found</span>{% endfor %}</div>
+        <h3>Summary</h3><p class="draft-summary">{{ draft.summary or 'No summary provided.' }}</p>
+        <h3>Suggested areas</h3>{% for item in draft.suggested_areas or [] %}<p>{{ item.area_id }}: {{ item.reason }}</p>{% else %}<p class="muted">None</p>{% endfor %}
+        <h3>Questions for staff</h3><ul>{% for question in draft.questions_for_staff or [] %}<li>{{ question }}</li>{% else %}<li class="muted">None</li>{% endfor %}</ul>
+        <h3>Why flagged</h3>
+        <div class="reason-chips">{% for reason in draft.review_reasons or [] %}<span class="reason-chip {% if reason.startswith('model:') %}model-reason{% else %}code-reason{% endif %}">{{ reason }}</span>{% else %}<span class="muted">No review reasons</span>{% endfor %}</div>
+        <h3>Evidence</h3>{% for item in draft.evidence or [] %}<blockquote>{{ item.quote }} <small>({{ item.field }})</small></blockquote>{% else %}<p class="muted">No quoted evidence</p>{% endfor %}
+      </div>
+    </section>
+  </div>
+
+  <div class="review-column review-column-right">
+    <section class="panel rules-panel" aria-labelledby="rules-title">
+      <header class="panel-heading">
+        <span class="panel-number">02</span>
+        <div><h2 id="rules-title">Rule results</h2><p>Computed from the configured rules</p></div>
+      </header>
+      {% for area_id, rows in grouped_rules.items() %}
+        <div class="rule-area">
+          <h3>{{ rows[0].area_name }} <small>{{ area_id }}</small></h3>
+          <table class="rule-table">
+            <thead><tr><th>Check</th><th>Result</th><th>Detail</th></tr></thead>
+            <tbody>{% for row in rows %}
+              <tr>
+                <td>{{ row.check|replace('_', ' ')|title }}</td>
+                <td><span class="result {{ row.result }} {% if row.check == 'induction' and row.result == 'fail' %}neutral{% endif %}">{{ row.display_result }}</span></td>
+                <td>{{ row.detail }}</td>
+              </tr>
+            {% endfor %}</tbody>
+          </table>
+        </div>
+      {% endfor %}
+    </section>
+
+    <section class="panel decision-panel" aria-labelledby="decision-title">
+      <header class="panel-heading">
+        <span class="panel-number">03</span>
+        <div><h2 id="decision-title">Your decision</h2><p>A person decides. The AI draft is only a reference.</p></div>
+      </header>
+      {% if current %}
+        <div class="current-decision">
+          <strong>{{ current.decision|replace('_', ' ')|title }}</strong>
+          <span>by {{ current.decided_by }} · <span class="timestamp">{{ current.updated_at|datetime_display }}</span></span>
+          {% if current.reason %}<p>{{ current.reason }}</p>{% endif %}
+        </div>
+      {% endif %}
+      <form method="post" action="{{ url_for('decision', application_id=application.application_id) }}" class="decision-form" id="decision-form">
+        <label>Reviewer name<input name="decided_by" value="{{ reviewer_name }}" required maxlength="120" autocomplete="name"></label>
+        <label>Reason or note<textarea name="reason" id="decision-reason" maxlength="1000" rows="3" placeholder="Add context for the next reviewer…"></textarea></label>
+        <p class="inline-error" id="decline-reason-error" hidden>Add a reason before declining.</p>
+        <div class="decision-actions">
+          <button name="decision" value="book_induction" class="button primary">Book an induction</button>
+          <button name="decision" value="ask_more_info" class="button secondary">Ask for more information</button>
+          <button name="decision" value="decline" class="button danger">Decline</button>
+        </div>
+      </form>
+      <details class="decision-history">
+        <summary>Change history <span>{{ history|length }}</span></summary>
+        {% for row in history %}
+          <div class="history-row">
+            <strong>{{ row.action|title }} · {{ row.decision|replace('_', ' ')|title }}</strong>
+            <span>{{ row.decided_by }} · <span class="timestamp">{{ row.changed_at|datetime_display }}</span></span>
+            {% if row.reason %}<p>{{ row.reason }}</p>{% endif %}
+          </div>
+        {% else %}<p class="muted history-empty">No decisions recorded.</p>{% endfor %}
+      </details>
+    </section>
+  </div>
 </div>
 <script>
 document.getElementById('decision-form').addEventListener('click', function (event) {
   const button = event.target.closest('button[name="decision"]');
-  if (button && button.value === 'decline' && !document.getElementById('decision-reason').value.trim()) {
+  const reason = document.getElementById('decision-reason');
+  const reasonError = document.getElementById('decline-reason-error');
+  if (button && button.value === 'decline' && !reason.value.trim()) {
     event.preventDefault();
-    document.getElementById('decision-reason').focus();
+    reason.setAttribute('aria-invalid', 'true');
+    reason.setAttribute('aria-describedby', 'decline-reason-error');
+    reasonError.hidden = false;
+    reason.focus();
+  } else if (button) {
+    reason.removeAttribute('aria-invalid');
+    reasonError.hidden = true;
+  }
+});
+document.getElementById('decision-reason').addEventListener('input', function (event) {
+  if (event.target.value.trim()) {
+    event.target.removeAttribute('aria-invalid');
+    event.target.removeAttribute('aria-describedby');
+    document.getElementById('decline-reason-error').hidden = true;
   }
 });
 document.addEventListener('keydown', function (event) {

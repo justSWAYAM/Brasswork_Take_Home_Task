@@ -218,6 +218,35 @@ def _submitted_sort(value: Any) -> str:
         return ""
 
 
+def _format_datetime(value: Any) -> str:
+    if not isinstance(value, str) or not value.strip():
+        return "Date not provided"
+    raw_value = value.strip()
+    try:
+        parsed = datetime.fromisoformat(raw_value.replace("Z", "+00:00"))
+    except ValueError:
+        return "Date unclear"
+
+    date_text = f"{parsed.strftime('%b')} {parsed.day}, {parsed.year}"
+    if "T" not in raw_value and " " not in raw_value:
+        return date_text
+
+    time_text = parsed.strftime("%I:%M %p").lstrip("0")
+    offset = parsed.utcoffset()
+    if offset is None:
+        timezone_text = ""
+    else:
+        seconds = int(offset.total_seconds())
+        if seconds == 0:
+            timezone_text = " UTC"
+        else:
+            sign = "+" if seconds > 0 else "-"
+            hours, remainder = divmod(abs(seconds), 3600)
+            minutes = remainder // 60
+            timezone_text = f" UTC{sign}{hours:02}:{minutes:02}"
+    return f"{date_text} · {time_text}{timezone_text}"
+
+
 def _csv_response(filename: str, header: list[str], rows: list[list[Any]]):
     output = io.StringIO(newline="")
     writer = csv.writer(output)
@@ -461,6 +490,7 @@ def create_app(output_dir: str | Path = "output", db_path: str | Path | None = N
     app = Flask(__name__, instance_path=str(Path(__file__).resolve().parents[1] / "instance"))
     app.config.update(OUTPUT_DIR=output_path, DB_PATH=database)
     app.add_template_filter(_highlight, "highlight")
+    app.add_template_filter(_format_datetime, "datetime_display")
     app.context_processor(_reviewer_context)
     _init_db(app)
     _register_routes(app)

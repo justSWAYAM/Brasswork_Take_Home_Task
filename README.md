@@ -122,4 +122,4 @@ Not done. No local model, quantisation, hardware, runtime, or speed comparison h
 
 ## Screen recording
 
-TODO (human): record and link the short review-app demonstration described in [docs/demo_script.md](docs/demo_script.md).
+The submission recording is still pending. Follow [docs/demo_script.md](docs/demo_script.md) for the timed walkthrough and use `./scripts/record_demo.sh` to reset isolated demo state, ingest the supplied input offline, and start the review app for capture. The script does not alter the model-backed `output/` deliverables or supplied data. After recording and reviewing a video of at most three minutes, save it as `docs/review-demo.mov` and link it here, or add an accessible recording link.

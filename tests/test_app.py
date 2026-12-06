@@ -4,7 +4,15 @@ import io
 import json
 import sqlite3
 
-from src.app import create_app
+from src.app import _format_datetime, create_app
+
+
+def test_datetime_display_formats_iso_values_for_people():
+    assert _format_datetime("2026-11-06T10:00:00+05:30") == "Nov 6, 2026 · 10:00 AM UTC+05:30"
+    assert _format_datetime("2026-11-06T00:00:00Z") == "Nov 6, 2026 · 12:00 AM UTC"
+    assert _format_datetime("2026-11-06") == "Nov 6, 2026"
+    assert _format_datetime("not-a-date") == "Date unclear"
+    assert _format_datetime(None) == "Date not provided"
 
 
 def make_output(folder):
