@@ -15,6 +15,13 @@ All notable changes to this project are recorded here.
 - Filtered application list, evidence highlighting, keyboard navigation, and decision/history CSV exports.
 - Repeatable draft evaluation with computed metrics, error cases, stability, latency, and raw per-run JSON.
 
+## [1.0.0] - 2026-12-06
+
+### Added
+
+- Complete review workflow, operator documentation, CI, immutable-data checks, and second-dataset coverage.
+- Gemini-backed drafts and generated evaluation results, with rate-limit and output-validation fallbacks recorded.
+
 ## [0.1.0] - 2026-12-06
 
 ### Added

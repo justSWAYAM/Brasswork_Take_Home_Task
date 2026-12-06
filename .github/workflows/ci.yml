@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install -r requirements.txt
+      - run: python -m pytest -q
+      - run: sh scripts/check_secrets.sh
+      - name: Run offline pipeline
+        run: |
+          python -m src.pipeline --input data --output /tmp/out --offline
+          test -f /tmp/out/rejected.csv
+          test -f /tmp/out/superseded.csv
+          test -f /tmp/out/rule_checks.csv
+          test -f /tmp/out/drafts.jsonl
+          test -f /tmp/out/applications_current.jsonl
