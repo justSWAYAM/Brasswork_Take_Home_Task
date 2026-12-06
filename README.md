@@ -106,7 +106,7 @@ On Windows, run `python -m pytest -q`, `sh scripts/check_secrets.sh` from a POSI
 
 ## Model used in the committed output
 
-Gemini 3.5 Flash-Lite (`gemini-3.5-flash-lite`) through Google's Gemini API. The generated pipeline report contains 139 LLM drafts and 66 offline fallbacks. The generated evaluation reports mean tag precision 79.7%, recall 90.5%, F1 84.8%, exact-set match 60.0%, and needs-review accuracy 100.0%. The evaluation also records rate-limit fallbacks and notes that only four labelled samples were positive for `needs_review`.
+Gemini 3.5 Flash-Lite (`gemini-3.5-flash-lite`) through Google's Gemini API. The committed pipeline report contains 126 LLM drafts and 79 offline fallbacks. The generated evaluation reports mean tag precision 79.7%, recall 90.5%, F1 84.8%, exact-set match 60.0%, and needs-review accuracy 100.0%. The evaluation also records rate-limit fallbacks and notes that only four labelled samples were positive for `needs_review`.
 
 ## Bonus: local model
 

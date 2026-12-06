@@ -4,6 +4,10 @@ All notable changes to this project are recorded here.
 
 ## [Unreleased]
 
+### Fixed
+
+- Formatted guardian and emergency-contact details for scanning and made malformed availability display safely.
+
 ## [1.0.0] - 2026-12-06
 
 ### Added

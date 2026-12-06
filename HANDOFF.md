@@ -12,7 +12,7 @@
 - The v1.0 tag was checked out and passed all 44 tests, secret/data checks, and an offline pipeline run.
 - A local `.venv` is present and ignored. Use `./.venv/bin/python` for commands in this workspace.
 - The Gemini credential is in the ignored local `.env`; rotate it because it was pasted into chat. It is not in tracked files or history.
-- Full pipeline output exists: 210 lines, 3 rejected, 2 superseded, 205 current, 139 LLM drafts, and 66 offline fallbacks.
+- Full pipeline output exists: 210 lines, 3 rejected, 2 superseded, 205 current, 126 LLM drafts, and 79 offline fallbacks.
 - Model evaluation exists: three runs, mean tag F1 84.8%, exact-set match 60.0%, review accuracy 100.0%, and 25 fallbacks.
 
 ## Human-Only Steps
