@@ -95,6 +95,9 @@ def test_detail_escapes_applicant_html_and_never_mutates_pipeline_outputs(tmp_pa
     after = {path.name: hashlib.sha256(path.read_bytes()).hexdigest() for path in output.iterdir()}
     assert b"<script>alert('x')</script>" not in response.data
     assert b"&lt;script&gt;" in response.data
+    assert b"Contact" in response.data
+    assert b"relationship: friend" in response.data
+    assert b"{'name': 'Contact'" not in response.data
     assert before == after
 
 
@@ -115,3 +118,20 @@ def test_non_string_email_is_rendered_as_missing(tmp_path):
 
     assert response.status_code == 200
     assert b"Not provided" in response.data
+
+
+def test_detail_formats_guardian_and_handles_bad_availability_shape(tmp_path):
+    client, output = client_for(tmp_path)
+    applications_path = output / "applications_current.jsonl"
+    application = json.loads(applications_path.read_text())
+    application["guardian"] = {"name": "Named Guardian", "email": "adult@example.com", "phone": "555"}
+    application["availability"] = {"timezone": 42, "windows": "not-a-list", "notes": 7}
+    applications_path.write_text(json.dumps(application) + "\n", encoding="utf-8")
+
+    response = client.get("/application/APP-X")
+
+    assert response.status_code == 200
+    assert b"Named Guardian" in response.data
+    assert b"Email: adult@example.com" in response.data
+    assert b"Phone: 555" in response.data
+    assert b"Timezone unclear" in response.data

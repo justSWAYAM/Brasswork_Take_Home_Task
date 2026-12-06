@@ -185,6 +185,27 @@ def _clean_email(value: Any) -> str:
     return norm_text(value) if isinstance(value, str) else ""
 
 
+def _availability_display(application: dict[str, Any]) -> dict[str, Any]:
+    raw = application.get("availability")
+    if not isinstance(raw, dict):
+        return {"timezone": "Not provided", "windows": [], "notes": ""}
+    timezone = raw.get("timezone")
+    timezone = timezone.strip() if isinstance(timezone, str) and timezone.strip() else "Timezone unclear"
+    raw_windows = raw.get("windows")
+    windows = []
+    if isinstance(raw_windows, list):
+        for item in raw_windows:
+            if not isinstance(item, dict):
+                continue
+            windows.append({
+                "day": item.get("day") if isinstance(item.get("day"), str) else "Unclear day",
+                "start": item.get("from") if isinstance(item.get("from"), str) else "Unclear time",
+                "end": item.get("to") if isinstance(item.get("to"), str) else "Unclear time",
+            })
+    notes = raw.get("notes")
+    return {"timezone": timezone, "windows": windows, "notes": notes if isinstance(notes, str) else ""}
+
+
 def _submitted_sort(value: Any) -> str:
     if not isinstance(value, str):
         return ""
@@ -249,6 +270,7 @@ def _detail_context(data: dict[str, Any], application_id: str, error: str | None
         "application": application, "applicant": applicant,
         "cleaned_email": _clean_email(applicant.get("email", "")),
         "age": _age(application, data["as_of"]), "area_names": area_names,
+        "availability": _availability_display(application),
         "draft": draft, "grouped_rules": _detail_rules(data, application_id),
         "quotes": _evidence_quotes(draft), "current": current, "history": history,
         "error": error,
