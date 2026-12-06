@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Decision history | Brasswork{% endblock %}
+{% block content %}
+<section class="page-heading"><div><p class="eyebrow">AUDIT TRAIL</p><h1>Decision history</h1></div><a class="export-link" href="{{ url_for('export_history') }}">Download history CSV</a></section>
+<div class="history-list">{% for row in rows %}<article class="history-entry"><div class="history-entry-main"><span class="history-action">{{ row.action|title }}</span><a href="{{ url_for('detail', application_id=row.application_id) }}">{{ row.application_id }}</a><span>{{ names.get(row.application_id, '') }}</span></div><div><strong>{{ row.decision|replace('_', ' ')|title }}</strong>{% if row.reason %}<p>{{ row.reason }}</p>{% endif %}<small>{{ row.decided_by }} · {{ row.changed_at }}</small></div></article>{% else %}<p class="empty-state">No decision changes have been recorded.</p>{% endfor %}</div>
+{% endblock %}
