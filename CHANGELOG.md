@@ -15,4 +15,6 @@ All notable changes to this project are recorded here.
 
 ### Added
 
-- TODO: summarize the pipeline features when phase four is tagged.
+- Defensive JSONL validation, normalized repeat-applicant handling, and code-only application rules.
+- Shared text flags, deterministic offline drafting, exact evidence quotes, and the CLI pipeline outputs.
+- Pipeline summary reporting and resilience coverage for malformed and empty datasets.
