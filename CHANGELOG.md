@@ -11,6 +11,8 @@ All notable changes to this project are recorded here.
 - Shared text-based review flags and offline keyword drafts with exact evidence quotes.
 - Offline-first CLI pipeline with CSV/JSONL outputs and generated pipeline reports.
 - Lazy OpenAI-compatible chat client, privacy-limited prompts, response sanitization, retries, and offline fallback.
+- Local Flask review desk with distinct application/rule/draft panels and separate SQLite decisions/history.
+- Filtered application list, evidence highlighting, keyboard navigation, and decision/history CSV exports.
 
 ## [0.1.0] - 2026-12-06
 
