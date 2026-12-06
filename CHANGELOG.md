@@ -4,6 +4,10 @@ All notable changes to this project are recorded here.
 
 ## [Unreleased]
 
+### Added
+
+- One-command setup and launch script that prints the review URL and prepares offline output when needed.
+
 ### Fixed
 
 - Formatted guardian and emergency-contact details for scanning and made malformed availability display safely.

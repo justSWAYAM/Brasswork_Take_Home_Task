@@ -8,6 +8,14 @@ Python 3.10 or newer. The review app uses Flask. Model requests use an OpenAI-co
 
 ## Setup
 
+For a one-command setup and launch on macOS or Linux, run:
+
+```sh
+./scripts/setup_and_run.sh
+```
+
+On the first run, the script creates `.venv`, installs requirements, creates a blank `.env` only if one is missing, and starts the review app. If the selected output folder is missing pipeline files, it generates them offline first. The terminal prints the review URL. After setup, `make run` or `./scripts/setup_and_run.sh` starts the app again. Set `BRASSWORK_OUTPUT=output_offline` to use another output folder, or `BRASSWORK_PORT=5001` to choose another port.
+
 macOS, Linux, and other Unix shells:
 
 ```sh

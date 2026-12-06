@@ -9,7 +9,8 @@
 - The supplied PDFs and data were read and profiled. The data files have not been edited.
 - Loader, rules, text flags, offline and LLM drafting, pipeline, review app, and evaluation are implemented.
 - `make test`: 45 passed. `make verify-data`: passed. `make check-secrets`: passed.
-- The v1.0 tag was checked out and passed all 44 tests, secret/data checks, and an offline pipeline run.
+- The v1.0 tag was checked out and passed all 45 tests, secret/data checks, and an offline pipeline run.
+- `scripts/setup_and_run.sh` bootstraps the local environment, ensures output files exist, and prints the app URL.
 - A local `.venv` is present and ignored. Use `./.venv/bin/python` for commands in this workspace.
 - The Gemini credential is in the ignored local `.env`; rotate it because it was pasted into chat. It is not in tracked files or history.
 - Full pipeline output exists: 210 lines, 3 rejected, 2 superseded, 205 current, 126 LLM drafts, and 79 offline fallbacks.
