@@ -7,6 +7,7 @@ All notable changes to this project are recorded here.
 ### Added
 
 - Defensive JSONL loading, normalized identity keys, and repeat-applicant handling.
+- Code-only area, age, guardian, induction, and timezone-aware availability checks.
 
 ## [0.1.0] - 2026-12-06
 
