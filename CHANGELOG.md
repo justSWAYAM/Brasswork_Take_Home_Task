@@ -13,6 +13,7 @@ All notable changes to this project are recorded here.
 - Lazy OpenAI-compatible chat client, privacy-limited prompts, response sanitization, retries, and offline fallback.
 - Local Flask review desk with distinct application/rule/draft panels and separate SQLite decisions/history.
 - Filtered application list, evidence highlighting, keyboard navigation, and decision/history CSV exports.
+- Repeatable draft evaluation with computed metrics, error cases, stability, latency, and raw per-run JSON.
 
 ## [0.1.0] - 2026-12-06
 
