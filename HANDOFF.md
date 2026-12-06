@@ -8,7 +8,7 @@
 - No Git remote is configured, so public PRs, pushes, and remote tags could not be created.
 - The supplied PDFs and data were read and profiled. The data files have not been edited.
 - Loader, rules, text flags, offline and LLM drafting, pipeline, review app, and evaluation are implemented.
-- `make test`: 44 passed. `make verify-data`: passed. `make check-secrets`: passed.
+- `make test`: 45 passed. `make verify-data`: passed. `make check-secrets`: passed.
 - The v1.0 tag was checked out and passed all 44 tests, secret/data checks, and an offline pipeline run.
 - A local `.venv` is present and ignored. Use `./.venv/bin/python` for commands in this workspace.
 - The Gemini credential is in the ignored local `.env`; rotate it because it was pasted into chat. It is not in tracked files or history.
