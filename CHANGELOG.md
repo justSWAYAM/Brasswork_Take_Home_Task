@@ -4,6 +4,10 @@ All notable changes to this project are recorded here.
 
 ## [Unreleased]
 
+### Added
+
+- Workspace skills for interface craft and WebGL craft with bundled reference libraries.
+
 ## [1.0.0] - 2026-12-06
 
 ### Added
