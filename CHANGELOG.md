@@ -4,16 +4,16 @@ All notable changes to this project are recorded here.
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-06
+
 ### Added
 
-- Defensive JSONL loading, normalized identity keys, and repeat-applicant handling.
-- Code-only area, age, guardian, induction, and timezone-aware availability checks.
-- Shared text-based review flags and offline keyword drafts with exact evidence quotes.
-- Offline-first CLI pipeline with CSV/JSONL outputs and generated pipeline reports.
-- Lazy OpenAI-compatible chat client, privacy-limited prompts, response sanitization, retries, and offline fallback.
-- Local Flask review desk with distinct application/rule/draft panels and separate SQLite decisions/history.
-- Filtered application list, evidence highlighting, keyboard navigation, and decision/history CSV exports.
-- Repeatable draft evaluation with computed metrics, error cases, stability, latency, and raw per-run JSON.
+- Complete review workflow, operator documentation, CI, immutable-data checks, and second-dataset coverage.
+- Gemini-backed drafts and generated evaluation results, with rate-limit and output-validation fallbacks recorded.
+- Defensive JSONL loading, repeat-applicant handling, and code-only area, age, induction, and availability rules.
+- Shared text flags, offline drafts, privacy-limited LLM requests, exact evidence, and automatic offline fallback.
+- Local Flask review app with isolated decision history, filters, evidence highlighting, and CSV exports.
+- Draft evaluation with generated agreement, stability, latency, fallback, and raw per-run results.
 
 ## [0.1.0] - 2026-12-06
 
