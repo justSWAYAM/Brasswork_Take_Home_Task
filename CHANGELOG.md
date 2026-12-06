@@ -4,14 +4,6 @@ All notable changes to this project are recorded here.
 
 ## [Unreleased]
 
-### Added
-
-- One-command setup and launch script that prints the review URL and prepares offline output when needed.
-
-### Fixed
-
-- Formatted guardian and emergency-contact details for scanning and made malformed availability display safely.
-
 ## [1.0.0] - 2026-12-06
 
 ### Added
@@ -22,6 +14,11 @@ All notable changes to this project are recorded here.
 - Shared text flags, offline drafts, privacy-limited LLM requests, exact evidence, and automatic offline fallback.
 - Local Flask review app with isolated decision history, filters, evidence highlighting, and CSV exports.
 - Draft evaluation with generated agreement, stability, latency, fallback, and raw per-run results.
+- One-command setup and launch script that prints the review URL and prepares offline output when needed.
+
+### Fixed
+
+- Formatted guardian and emergency-contact details for scanning and made malformed availability display safely.
 
 ## [0.1.0] - 2026-12-06
 
